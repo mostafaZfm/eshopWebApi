@@ -1,0 +1,17 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build folders
+bin/
+obj/
+
+# Rider IDE
+.idea/
+
+# Node modules (اگر پروژه Angular دارید)
+node_modules/
+
+# Angular build output
+dist/
