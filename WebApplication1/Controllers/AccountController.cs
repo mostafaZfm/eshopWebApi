@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using WebApplication1.Data;
 using WebApplication1.Dtos;
 using WebApplication1.Model;
+using WebApplication1.Services.Login;
 
 namespace WebApplication1.Controllers
 {
@@ -12,12 +13,15 @@ namespace WebApplication1.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly ILogger<AccountController> _logger;
+        private readonly JwtService _jwtService;
 
 
-        public AccountController(ApplicationDbContext context, ILogger<AccountController> logger)
+
+        public AccountController(ApplicationDbContext context, ILogger<AccountController> logger,JwtService jwtService)
         {
             _context = context;
             _logger = logger;
+            _jwtService = jwtService;
         }
 
         /// <summary>
@@ -90,13 +94,13 @@ namespace WebApplication1.Controllers
 
                 if (emailExists)
                 {
-                    return Conflict(new ApiResponse<object>
+                    return StatusCode(200,new ApiResponse<object>
                     {
                         Success = false,
                         Message = "ایمیل وارد شده قبلاً ثبت شده است",
                         Errors = new List<string> { "Email already registered" },
                         Data = new Dictionary<string, string[]> {
-        { "Email", new[] { "ایمیل وارد شده قبلاً ثبت شده است" } }
+                        { "Email", new[] { "ایمیل وارد شده قبلاً ثبت شده است" } }
     }
                     });
                 }
@@ -109,7 +113,7 @@ namespace WebApplication1.Controllers
 
                     if (phoneExists)
                     {
-                        return Conflict(new ApiResponse<object>
+                        return StatusCode(200, new ApiResponse<object>
                         {
                             Success = false,
                             Message = "شماره تلفن وارد شده قبلاً ثبت شده است",
@@ -126,7 +130,7 @@ namespace WebApplication1.Controllers
 
                     if (usernameExists)
                     {
-                        return Conflict(new ApiResponse<object>
+                        return StatusCode(200, new ApiResponse<object>
                         {
                             Success = false,
                             Message = "نام کاربری وارد شده قبلاً ثبت شده است",
@@ -190,6 +194,41 @@ namespace WebApplication1.Controllers
                 });
             }
         }
+
+
+        [HttpPost("login")]
+        public IActionResult Login([FromBody] LoginRequest request)
+        {
+            // برای نمونه: ایمیل و پسورد ثابت
+            if (_context.Accounts.Any(x=> x.userName == request.userName && x.passWord==request.password))
+            {
+                var token = _jwtService.GenerateToken(request.userName);
+
+                // ست کردن توکن در HttpOnly Cookie
+                HttpContext.Response.Cookies.Append("access_token", token, new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = true,
+                    SameSite = SameSiteMode.Strict,
+                    Expires = DateTime.UtcNow.AddMinutes(30)
+                });
+
+                return StatusCode(200,new LoginResponse
+                {
+                    Success = true,
+                    Message = "ورود با موفقیت انجام شد",
+                    Token = token,
+                });
+            }
+
+            return StatusCode(200,new LoginResponse
+            {
+                Success = false,
+                Message = "کاربری با مشخصات وارد شده پیدا نشد"
+            });
+        }
+
+
         public class ReturnModel
         {
             public string text { get; set; }
