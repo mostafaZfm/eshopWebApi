@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="local" value="C:\Users\ici\.nuget\packages" />
+  </packageSources>
+</configuration>
+

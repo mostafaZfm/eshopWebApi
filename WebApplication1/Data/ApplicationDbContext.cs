@@ -11,5 +11,6 @@ namespace WebApplication1.Data
 
         }
         public DbSet<account> Accounts { get; set; }
+        public DbSet<contactUs> ContactUs { get; set; }
     }
 }
